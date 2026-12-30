@@ -1,10 +1,10 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Progress & Settings Storage
+   SPACE ADVENTURE — Progress & Settings Storage
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};
 
 (function (SG) {
-  const STORAGE_KEY = 'shiza_space_adventure_save_v1';
+  const STORAGE_KEY = 'space_adventure_save_v1';
 
   const DEFAULT_SAVE = {
     completed: {},      // { mars: { stars: 3, bestTime: 42, sample: true } }

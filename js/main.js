@@ -1,6 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Screen Controller, Home Art, Solar Map & Fireworks
-   Created by SHIZA SIDDIQUI
+   SPACE ADVENTURE — Screen Controller, Home Art, Solar Map & Fireworks
    ============================================================================ */
 (function (SG) {
   let activeScreen = 'home';
@@ -470,7 +469,8 @@
   // ---- MISSION LETTER ----
   function openMissionLetter(planet) {
     selectedLetterPlanet = planet;
-    document.getElementById('letter-difficulty').textContent = planet.difficultyLabel;
+    const diffEl = document.getElementById('letter-difficulty');
+    if (diffEl) diffEl.textContent = planet.difficultyLabel;
     document.getElementById('letter-mission-title').textContent = planet.letterTitle;
     document.getElementById('letter-planet-emoji').textContent = planet.emoji;
     document.getElementById('letter-signoff').textContent = planet.letterSignoff;
@@ -635,12 +635,6 @@
         lock.textContent = '🔒';
         node.appendChild(lock);
       }
-      if (isCurrent) {
-        const tag = document.createElement('span');
-        tag.className = 'planet-you-here';
-        tag.textContent = 'NEXT!';
-        node.appendChild(tag);
-      }
 
       node.addEventListener('click', () => {
         SG.Audio.playClick();
@@ -658,11 +652,15 @@
     const stars = SG.Storage.getStars(sel.id);
 
     document.getElementById('detail-emoji').textContent = sel.emoji;
-    document.getElementById('detail-level-tag').textContent = `LEVEL ${sel.level}`;
+    const lvlTag = document.getElementById('detail-level-tag');
+    if (lvlTag) lvlTag.textContent = `LEVEL ${sel.level}`;
     const sTag = document.getElementById('detail-status-tag');
-    sTag.className = 'tag-pill ' + (completed ? 'status-completed' : unlocked ? 'status-current' : 'status-locked');
-    sTag.textContent = completed ? 'MISSION COMPLETED ✓' : unlocked ? 'READY TO PLAY' : 'LOCKED';
-    document.getElementById('detail-stars-tag').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    if (sTag) {
+      sTag.className = 'tag-pill ' + (completed ? 'status-completed' : unlocked ? 'status-current' : 'status-locked');
+      sTag.textContent = completed ? 'MISSION COMPLETED ✓' : unlocked ? 'READY TO PLAY' : 'LOCKED';
+    }
+    const starsTag = document.getElementById('detail-stars-tag');
+    if (starsTag) starsTag.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     document.getElementById('detail-name').textContent = `${sel.name} — ${sel.missionCode}`;
     document.getElementById('detail-desc').textContent = unlocked
       ? sel.tagline

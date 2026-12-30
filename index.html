@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHIZA'S SPACE ADVENTURE 🚀</title>
+  <title>SPACE ADVENTURE 🚀</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <div id="app" class="app-root">
@@ -51,17 +51,12 @@
 
       <div class="home-overlay home-scrollable">
         <div class="home-top-stage">
-          <header class="creator-banner">
-            <span class="creator-star">✦</span>
-            <span class="creator-name">SHIZA SIDDIQUI</span>
-            <span class="creator-star">✦</span>
-          </header>
+          <div class="home-top-spacer"></div>
 
           <main class="home-hero">
-            <div class="hero-badge">🚀 INTERACTIVE SOLAR SYSTEM GAME</div>
             <h1 class="game-title">
-              <span class="title-line top">SHIZA'S</span>
-              <span class="title-line bottom">SPACE ADVENTURE</span>
+              <span class="title-line top">SPACE</span>
+              <span class="title-line bottom">ADVENTURE</span>
             </h1>
             <p class="hero-subtitle">
               Blast off from Earth, explore all 8 planets, solve fun puzzles &amp; collect space treasures!
@@ -100,7 +95,6 @@
         <section id="home-more-section" class="home-more-section" aria-label="More Game Options">
           <div class="home-panel">
             <div class="panel-heading">
-              <span class="puzzle-badge">🌌 SOLAR SYSTEM QUICK LAUNCH</span>
               <h2>Pick a Planet Mission</h2>
               <p>Start with Mars (Mission 01) to unlock the rest of the galaxy!</p>
             </div>
@@ -109,7 +103,6 @@
 
           <div class="home-panel">
             <div class="panel-heading">
-              <span class="puzzle-badge">🎮 SPACE CONTROLS &amp; POWERS</span>
               <h2>How to Play &amp; Fight</h2>
             </div>
             <div class="controls-cards-grid">
@@ -148,7 +141,6 @@
 
           <div class="home-panel quick-actions-panel">
             <div class="panel-heading">
-              <span class="puzzle-badge">✨ MORE EXPLORER TOOLS</span>
               <h2>Quick Buttons</h2>
             </div>
             <div class="quick-btns-row">
@@ -165,7 +157,6 @@
           <footer class="home-footer home-footer-bottom">
             <span id="home-save-hint" class="save-hint">Progress saves automatically on this computer!</span>
             <button id="btn-reset-save" class="text-link-btn hidden" type="button">Reset Progress</button>
-            <div class="footer-credit">Created by <strong>SHIZA SIDDIQUI</strong></div>
           </footer>
         </section>
       </div>
@@ -194,7 +185,6 @@
 
           <div class="paper-divider"></div>
 
-          <div id="letter-difficulty" class="letter-difficulty"></div>
           <h2 id="letter-mission-title" class="letter-title">
             MISSION 01: THE MYSTERY OF MARS
           </h2>
@@ -265,7 +255,6 @@
             <span id="hud-planet-icon" class="hud-planet-icon">🔴</span>
             <div>
               <div id="hud-planet-name" class="hud-planet-name">MARS</div>
-              <div id="hud-level-badge" class="hud-level-badge">LEVEL 1</div>
             </div>
           </div>
           <ul id="hud-objectives" class="hud-objectives"></ul>
@@ -402,7 +391,6 @@
       <!-- Interactive Mini-Puzzle Modal -->
       <div id="overlay-puzzle" class="modal-overlay hidden" role="dialog" aria-label="Space Puzzle">
         <div class="cartoon-modal puzzle-modal">
-          <div id="puzzle-badge" class="puzzle-badge">SPACE PUZZLE</div>
           <h2 id="puzzle-title" class="modal-title">Solve the Puzzle!</h2>
           <p id="puzzle-desc" class="modal-sub"></p>
           <div id="puzzle-content" class="puzzle-content"></div>
@@ -505,11 +493,6 @@
             <div class="detail-left">
               <div id="detail-emoji" class="detail-planet-badge">🔴</div>
               <div>
-                <div class="detail-tags">
-                  <span id="detail-level-tag" class="tag-pill">LEVEL 1</span>
-                  <span id="detail-status-tag" class="tag-pill status-current">CURRENT MISSION</span>
-                  <span id="detail-stars-tag" class="tag-pill stars-tag">☆☆☆</span>
-                </div>
                 <h3 id="detail-name" class="detail-name">MARS</h3>
                 <p id="detail-desc" class="detail-desc"></p>
               </div>
@@ -526,8 +509,7 @@
       <!-- Trophy / Collected Samples Modal -->
       <div id="overlay-trophies" class="modal-overlay hidden" role="dialog" aria-label="Earth Trophy Room">
         <div class="cartoon-modal wide-modal">
-          <div class="puzzle-badge">🌍 EARTH HOME BASE</div>
-          <h2 class="modal-title">🏆 SHIZA'S SPACE TROPHY ROOM</h2>
+          <h2 class="modal-title">🏆 SPACE TROPHY ROOM</h2>
           <p class="modal-sub">Every planet sample you bring safely back to Earth is kept right here!</p>
           <div id="trophy-grid" class="trophy-grid"></div>
           <div class="modal-btn-row">
@@ -540,7 +522,6 @@
     <!-- Global Suit & Blaster Customizer Modal -->
     <div id="overlay-suit" class="modal-overlay hidden" role="dialog" aria-label="Astronaut Suit Lab">
       <div class="cartoon-modal wide-modal">
-        <div class="puzzle-badge">🛠️ NASA GEAR LAB</div>
         <h2 class="modal-title">👩‍🚀 SUIT &amp; BLASTER CUSTOMIZER</h2>
         <p class="modal-sub">Design your own space suit, glowing visor, and laser blaster!</p>
         <div class="suit-lab-layout">
@@ -589,8 +570,7 @@
     <!-- Global Space Log & Explorer Stats Modal -->
     <div id="overlay-log" class="modal-overlay hidden" role="dialog" aria-label="Space Mission Log">
       <div class="cartoon-modal wide-modal">
-        <div class="puzzle-badge">📡 EXPLORER ARCHIVE</div>
-        <h2 class="modal-title">📖 SHIZA'S SPACE MISSION LOG</h2>
+        <h2 class="modal-title">📖 SPACE MISSION LOG</h2>
         <div class="log-stats-strip">
           <div class="stat-pill"><span class="stat-k">Missions Done</span><span id="log-missions" class="stat-v">0/8</span></div>
           <div class="stat-pill"><span class="stat-k">Total Stars</span><span id="log-stars" class="stat-v">0</span></div>
@@ -606,13 +586,13 @@
   </div>
 
   <!-- Scripts loaded in clean dependency order (works on file:// and http://) -->
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/audio.js?v=4"></script>
-  <script src="js/planets.js?v=4"></script>
-  <script src="js/sprites.js?v=4"></script>
-  <script src="js/puzzles.js?v=4"></script>
-  <script src="js/rocket.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/planets.js?v=5"></script>
+  <script src="js/sprites.js?v=5"></script>
+  <script src="js/puzzles.js?v=5"></script>
+  <script src="js/rocket.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>

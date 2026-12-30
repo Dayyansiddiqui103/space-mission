@@ -1,9 +1,5 @@
 {
   "version": 2,
-  "redirects": [
-    { "source": "/first shiza space advencure.html", "destination": "/", "permanent": false },
-    { "source": "/best space missions.html", "destination": "/", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ],

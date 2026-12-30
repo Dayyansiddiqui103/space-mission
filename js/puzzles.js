@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Unique Interactive Mini-Puzzles Per Planet
+   SPACE ADVENTURE — Unique Interactive Mini-Puzzles Per Planet
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};
 
@@ -41,9 +41,15 @@ window.SpaceGame = window.SpaceGame || {};
     }
   }
 
+  // Guard removed badge element safely
+  function setBadge(text) {
+    const el = badgeEl();
+    if (el) el.textContent = text;
+  }
+
   // ---- SATURN: Ring Signal Memory Match (4 pairs) ----
   function openSaturnPuzzle(onComplete) {
-    badgeEl().textContent = 'SATURN RING PUZZLE';
+    setBadge('SATURN RING PUZZLE');
     titleEl().textContent = 'Match the Ring Signals!';
     descEl().textContent = 'Flip two cards at a time to match all 4 space tool pairs.';
     const symbols = ['🛰️', '🔧', '📷', '⭐'];
@@ -101,7 +107,7 @@ window.SpaceGame = window.SpaceGame || {};
 
   // ---- URANUS: Frozen Crystal Sequence (Watch & Repeat) ----
   function openUranusPuzzle(onComplete) {
-    badgeEl().textContent = 'URANUS FROZEN PUZZLE';
+    setBadge('URANUS FROZEN PUZZLE');
     titleEl().textContent = 'Repeat the Ice Melody!';
     descEl().textContent = 'Watch the 4 frozen crystals glow, then tap them in the same order.';
     const items = [
@@ -182,7 +188,7 @@ window.SpaceGame = window.SpaceGame || {};
 
   // ---- NEPTUNE: 3-Dial Constellation Lock ----
   function openNeptunePuzzle(onComplete) {
-    badgeEl().textContent = 'NEPTUNE TREASURE LOCK';
+    setBadge('NEPTUNE TREASURE LOCK');
     titleEl().textContent = 'Unlock the Star Chest!';
     descEl().textContent = 'Match each dial to the secret deep-sea clue below.';
     const symbols = ['🌙', '⭐', '🐬', '🔱'];
@@ -235,7 +241,7 @@ window.SpaceGame = window.SpaceGame || {};
 
   // ---- MERCURY: Cooling Valve Dial Puzzle ----
   function openMercuryPuzzle(onComplete) {
-    badgeEl().textContent = 'MERCURY COOLING SYSTEM';
+    setBadge('MERCURY COOLING SYSTEM');
     titleEl().textContent = 'Cool Down the Crystal Vault!';
     descEl().textContent = 'Tap each heat valve until all 3 dials show COOL (❄️)!';
     const states = [2, 1, 2]; // 2 = HOT, 1 = WARM, 0 = COOL
@@ -288,7 +294,7 @@ window.SpaceGame = window.SpaceGame || {};
 
   // ---- VENUS: Ascending Star Cloud Code ----
   function openVenusPuzzle(onComplete) {
-    badgeEl().textContent = 'VENUS CLOUD DECODER';
+    setBadge('VENUS CLOUD DECODER');
     titleEl().textContent = 'Tap Clouds from 1 to 4!';
     descEl().textContent = 'Clear the golden fog by tapping the clouds in order: 1 → 2 → 3 → 4.';
     const numbers = [3, 1, 4, 2];
@@ -326,7 +332,7 @@ window.SpaceGame = window.SpaceGame || {};
 
   // ---- EARTH (LEVEL 8 FINALE): Grand Solar Harmony ----
   function openEarthFinalePuzzle(onComplete) {
-    badgeEl().textContent = 'GRAND FINALE PUZZLE';
+    setBadge('GRAND FINALE PUZZLE');
     titleEl().textContent = 'Light the Solar Beacon!';
     descEl().textContent = 'Watch the 5-step Grand Solar Harmony and repeat it to save the Solar System!';
     const items = [

@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Playable Planet Exploration Engine (All 8 Levels!)
+   SPACE ADVENTURE — Playable Planet Exploration Engine (All 8 Levels!)
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};
 
@@ -485,7 +485,8 @@ window.SpaceGame = window.SpaceGame || {};
     const p = state.planet;
     document.getElementById('hud-planet-icon').textContent = p.emoji;
     document.getElementById('hud-planet-name').textContent = p.name;
-    document.getElementById('hud-level-badge').textContent = `LEVEL ${p.level}`;
+    const lvlBadge = document.getElementById('hud-level-badge');
+    if (lvlBadge) lvlBadge.textContent = `LEVEL ${p.level}`;
     document.getElementById('hud-hearts').textContent = '❤️'.repeat(state.hearts) + '🤍'.repeat(Math.max(0, state.maxHearts - state.hearts));
     document.getElementById('hud-stars-count').textContent = String(state.bonusStars);
     document.getElementById('hud-score-count').textContent = String(state.score);

@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Web Audio Music & SFX Engine
+   SPACE ADVENTURE — Web Audio Music & SFX Engine
    Pure procedural cartoon space audio (no external audio files needed!)
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};

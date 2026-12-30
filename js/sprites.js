@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Cartoon Canvas Sprites & Art Helpers
+   SPACE ADVENTURE — Cartoon Canvas Sprites & Art Helpers
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};
 

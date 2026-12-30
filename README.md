@@ -1,13 +1,11 @@
-# 🚀 SHIZA'S SPACE ADVENTURE
-
-**Created by: SHIZA SIDDIQUI**
+# 🚀 SPACE ADVENTURE
 
 A complete, interactive, colorful 8-planet space adventure game built with pure HTML, CSS, and JavaScript (zero build step needed!).
 
 ## Clean Folder Structure
 
 ```text
-SHIZA SPACE ADVENCURE/
+space-mission/
 ├── index.html          # Main game page (Vercel loads this automatically!)
 ├── vercel.json         # Vercel static hosting & routing configuration
 ├── .vercelignore       # Keeps archive/ and docs out of the live deploy

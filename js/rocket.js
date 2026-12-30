@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — Animated Rocket Journey (Launch / Flight / Land)
+   SPACE ADVENTURE — Animated Rocket Journey (Launch / Flight / Land)
    ============================================================================ */
 window.SpaceGame = window.SpaceGame || {};
 

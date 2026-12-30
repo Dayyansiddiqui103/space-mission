@@ -1,5 +1,5 @@
 /* ============================================================================
-   SHIZA'S SPACE ADVENTURE — All 8 Planets & Missions Definition
+   SPACE ADVENTURE — All 8 Planets & Missions Definition
    Solar System Order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune
    Unlock Sequence: Mars -> Jupiter -> Saturn -> Uranus -> Neptune -> Mercury -> Venus -> Earth (Finale)
    ============================================================================ */
@@ -380,7 +380,7 @@ window.SpaceGame = window.SpaceGame || {};
         'Solve the Grand Harmony Final Puzzle.',
         'Claim the Grand Solar Crown!',
       ],
-      letterSignoff: 'The whole Solar System is cheering for you, Shiza\'s Champion!',
+      letterSignoff: 'The whole Solar System is cheering for you, Space Champion!',
       completionMessage: 'HURRAY! You completed ALL 8 planet adventures, lit the Grand Solar Beacon, and became a Master Space Explorer!',
       actionLabel: 'LIGHT BEACON',
       collectedToast: 'Grand Solar Beacon Lit!',
