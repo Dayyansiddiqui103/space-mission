@@ -7,6 +7,11 @@
   let letterRaf = null;
   let solarRaf = null;
   let fwRaf = null;
+  let homeResize = null;
+  let letterResize = null;
+  let solarResize = null;
+  let fwResize = null;
+  let hasLaunchedOnce = false;
   let selectedLetterPlanet = SG.PLANETS.mars;
   let selectedMapPlanetId = 'mars';
 
@@ -15,8 +20,10 @@
     document.querySelectorAll('.screen').forEach((sec) => {
       sec.classList.toggle('active', sec.id === `screen-${name}`);
     });
-    // Hide floating audio button on game screen because game HUD has its own space
-    document.getElementById('global-audio-btn').classList.toggle('hidden', false);
+    // Hide floating audio button on game screen because game HUD has its own audio button
+    document.getElementById('global-audio-btn').classList.toggle('hidden', name === 'game');
+    document.getElementById('audio-popover').classList.add('hidden');
+    if (name !== 'game' && SG.Poki) SG.Poki.gameplayStop();
 
     if (name === 'home') {
       SG.Audio.setMood('space');
@@ -53,9 +60,9 @@
     stopHomeCanvas();
     const c = document.getElementById('home-canvas');
     const ctx = c.getContext('2d');
-    const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
-    resize();
-    window.onresize = resize;
+    homeResize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    homeResize();
+    window.addEventListener('resize', homeResize);
 
     const stars = Array.from({ length: 150 }, () => ({
       x: Math.random(),
@@ -170,6 +177,7 @@
   }
   function stopHomeCanvas() {
     if (homeRaf) { cancelAnimationFrame(homeRaf); homeRaf = null; }
+    if (homeResize) { window.removeEventListener('resize', homeResize); homeResize = null; }
   }
 
   // ---- LETTER STARS ----
@@ -177,11 +185,12 @@
     stopLetterCanvas();
     const c = document.getElementById('letter-stars-canvas');
     const ctx = c.getContext('2d');
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+    letterResize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    letterResize();
+    window.addEventListener('resize', letterResize);
     const stars = Array.from({ length: 110 }, () => ({
-      x: Math.random() * c.width,
-      y: Math.random() * c.height,
+      x: Math.random(),
+      y: Math.random(),
       r: 1 + Math.random() * 2,
       p: Math.random() * 6,
     }));
@@ -193,7 +202,7 @@
       stars.forEach((s) => {
         ctx.fillStyle = `rgba(255,255,235,${0.3 + Math.abs(Math.sin(t * 2 + s.p)) * 0.65})`;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x * c.width, s.y * c.height, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
       letterRaf = requestAnimationFrame(frame);
@@ -202,6 +211,7 @@
   }
   function stopLetterCanvas() {
     if (letterRaf) { cancelAnimationFrame(letterRaf); letterRaf = null; }
+    if (letterResize) { window.removeEventListener('resize', letterResize); letterResize = null; }
   }
 
   // ---- SOLAR SYSTEM BACKGROUND CANVAS ----
@@ -209,11 +219,12 @@
     stopSolarCanvas();
     const c = document.getElementById('solar-canvas');
     const ctx = c.getContext('2d');
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+    solarResize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    solarResize();
+    window.addEventListener('resize', solarResize);
     const stars = Array.from({ length: 140 }, () => ({
-      x: Math.random() * c.width,
-      y: Math.random() * c.height,
+      x: Math.random(),
+      y: Math.random(),
       r: 0.8 + Math.random() * 2,
       p: Math.random() * 6,
     }));
@@ -255,7 +266,7 @@
       stars.forEach((s) => {
         ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.abs(Math.sin(t * 2 + s.p)) * 0.6})`;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
         ctx.fill();
       });
 
@@ -265,6 +276,7 @@
   }
   function stopSolarCanvas() {
     if (solarRaf) { cancelAnimationFrame(solarRaf); solarRaf = null; }
+    if (solarResize) { window.removeEventListener('resize', solarResize); solarResize = null; }
   }
 
   // ---- FIREWORKS ON COMPLETION SCREEN ----
@@ -272,8 +284,9 @@
     stopFireworksCanvas();
     const c = document.getElementById('fireworks-canvas');
     const ctx = c.getContext('2d');
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+    fwResize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    fwResize();
+    window.addEventListener('resize', fwResize);
     const sparks = [];
     const colors = ['#ffd43b', '#ff6b6b', '#4cc9f0', '#51cf66', '#da77f2', '#fff9db'];
 
@@ -327,6 +340,7 @@
   }
   function stopFireworksCanvas() {
     if (fwRaf) { cancelAnimationFrame(fwRaf); fwRaf = null; }
+    if (fwResize) { window.removeEventListener('resize', fwResize); fwResize = null; }
   }
 
   // ---- HOME BUTTON STATE & BELOW-PLAY QUICK MISSION CARDS ----
@@ -439,6 +453,9 @@
   }
 
   function openSuitLab() {
+    if (activeScreen === 'game' && SG.Game && SG.Game.setModalPaused) {
+      SG.Game.setModalPaused(true);
+    }
     document.getElementById('overlay-suit').classList.remove('hidden');
     renderSuitPreview();
   }
@@ -492,42 +509,52 @@
   // ---- START FULL MISSION FLOW (Rocket Earth -> Planet -> Gameplay -> Return Earth -> Completion) ----
   function launchMission(planet) {
     SG.Audio.playClick();
-    SG.Audio.setMood('mission');
-    showScreen('rocket');
+    const runLaunch = () => {
+      hasLaunchedOnce = true;
+      SG.Audio.setMood('mission');
+      showScreen('rocket');
 
-    const startSurface = () => {
-      showScreen('game');
-      SG.Game.start(planet, {
-        onReturnEarth(result) {
-          showScreen('rocket');
-          SG.Rocket.start({
-            fromPlanet: planet,
-            toPlanet: SG.PLANETS.earth,
-            holdingIcon: result.holdingIcon,
-            isReturn: true,
-            onDone: () => showCompletion(result),
-          });
-        },
-        onExitMap: () => showScreen('solar-system'),
-        onExitHome: () => showScreen('home'),
-      });
+      const startSurface = () => {
+        showScreen('game');
+        SG.Game.start(planet, {
+          onReturnEarth(result) {
+            showScreen('rocket');
+            SG.Rocket.start({
+              fromPlanet: planet,
+              toPlanet: SG.PLANETS.earth,
+              holdingIcon: result.holdingIcon,
+              isReturn: true,
+              onDone: () => showCompletion(result),
+            });
+          },
+          onExitMap: () => showScreen('solar-system'),
+          onExitHome: () => showScreen('home'),
+        });
+      };
+
+      if (planet.id === 'earth') {
+        // Earth finale starts right at Earth's orbital park after a short celebratory launch!
+        SG.Rocket.start({
+          fromPlanet: SG.PLANETS.earth,
+          toPlanet: SG.PLANETS.earth,
+          isReturn: false,
+          onDone: startSurface,
+        });
+      } else {
+        SG.Rocket.start({
+          fromPlanet: SG.PLANETS.earth,
+          toPlanet: planet,
+          isReturn: false,
+          onDone: startSurface,
+        });
+      }
     };
 
-    if (planet.id === 'earth') {
-      // Earth finale starts right at Earth's orbital park after a short celebratory launch!
-      SG.Rocket.start({
-        fromPlanet: SG.PLANETS.earth,
-        toPlanet: SG.PLANETS.earth,
-        isReturn: false,
-        onDone: startSurface,
-      });
+    // Poki rule: commercialBreak only on subsequent missions heading back into gameplay (never before first play)
+    if (hasLaunchedOnce && SG.Poki) {
+      SG.Poki.commercialBreak().then(runLaunch);
     } else {
-      SG.Rocket.start({
-        fromPlanet: SG.PLANETS.earth,
-        toPlanet: planet,
-        isReturn: false,
-        onDone: startSurface,
-      });
+      runLaunch();
     }
   }
 
@@ -710,6 +737,8 @@
       document.getElementById(id).value = Math.round(s.sfxVolume * 100);
     });
     document.getElementById('global-audio-icon').textContent = s.muted ? '🔇' : '🔊';
+    const gameAudioBtn = document.getElementById('btn-game-audio');
+    if (gameAudioBtn) gameAudioBtn.textContent = s.muted ? '🔇' : '🔊';
     document.getElementById('toggle-mute-btn').textContent = s.muted ? 'Unmute All' : 'Mute All';
   }
 
@@ -747,6 +776,21 @@
       SG.Audio.playClick();
       showScreen('solar-system');
       openTrophyRoom();
+    });
+
+    document.getElementById('btn-home-controls')?.addEventListener('click', () => {
+      SG.Audio.unlock();
+      SG.Audio.playClick();
+      document.getElementById('overlay-controls')?.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-controls')?.addEventListener('click', () => {
+      SG.Audio.playClick();
+      document.getElementById('overlay-controls')?.classList.add('hidden');
+    });
+
+    document.getElementById('btn-game-audio')?.addEventListener('click', () => {
+      SG.Audio.unlock();
+      document.getElementById('audio-popover')?.classList.toggle('hidden');
     });
 
     document.getElementById('btn-game-suit').addEventListener('click', () => {
@@ -827,19 +871,29 @@
     document.getElementById('btn-close-suit').addEventListener('click', () => {
       SG.Audio.playClick();
       document.getElementById('overlay-suit').classList.add('hidden');
+      if (activeScreen === 'game' && SG.Game && SG.Game.setModalPaused) {
+        SG.Game.setModalPaused(false);
+      }
     });
     document.getElementById('btn-close-log').addEventListener('click', () => {
       SG.Audio.playClick();
       document.getElementById('overlay-log').classList.add('hidden');
     });
 
-    document.getElementById('btn-reset-save').addEventListener('click', () => {
-      if (confirm('Reset all saved planet progress and start from Mission 01 (Mars)?')) {
-        SG.Storage.reset();
-        selectedMapPlanetId = 'mars';
-        refreshHomeButtons();
-        SG.Audio.playClick();
-      }
+    document.getElementById('btn-reset-save')?.addEventListener('click', () => {
+      SG.Audio.playClick();
+      document.getElementById('overlay-reset-confirm')?.classList.remove('hidden');
+    });
+    document.getElementById('btn-reset-confirm-yes')?.addEventListener('click', () => {
+      SG.Storage.reset();
+      selectedMapPlanetId = 'mars';
+      refreshHomeButtons();
+      document.getElementById('overlay-reset-confirm')?.classList.add('hidden');
+      SG.Audio.playClick();
+    });
+    document.getElementById('btn-reset-confirm-no')?.addEventListener('click', () => {
+      SG.Audio.playClick();
+      document.getElementById('overlay-reset-confirm')?.classList.add('hidden');
     });
 
     // Mission Letter buttons
@@ -908,5 +962,12 @@
     selectedMapPlanetId = SG.Storage.getCurrentMissionId();
     refreshHomeButtons();
     startHomeCanvas();
+
+    // Initialize Poki SDK and report loading finished as soon as the title screen is ready
+    if (SG.Poki) {
+      SG.Poki.init().then(() => {
+        SG.Poki.gameLoadingFinished();
+      });
+    }
   });
 })(window.SpaceGame);

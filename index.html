@@ -2,16 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SPACE ADVENTURE 🚀</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <!-- Official Poki HTML5 SDK -->
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
 </head>
 <body>
   <div id="app" class="app-root">
@@ -49,7 +46,7 @@
     <section id="screen-home" class="screen active" aria-label="Home Page">
       <canvas id="home-canvas" class="full-canvas home-fixed-canvas"></canvas>
 
-      <div class="home-overlay home-scrollable">
+      <div class="home-overlay home-viewport-fit">
         <div class="home-top-stage">
           <div class="home-top-spacer"></div>
 
@@ -78,87 +75,20 @@
                   📖 Space Log
                 </button>
                 <button id="btn-home-trophies" class="pill-btn amber" type="button">
-                  🏆 Trophy Room (<span id="home-progress-count">0</span>/8)
+                  🏆 Trophies (<span id="home-progress-count">0</span>/8)
+                </button>
+                <button id="btn-home-controls" class="pill-btn secondary" type="button">
+                  🎮 Controls
                 </button>
               </div>
-              <button id="btn-scroll-more" class="scroll-more-btn" type="button">
-                <span>Scroll Down for Missions &amp; Controls</span>
-                <span class="scroll-arrow">⬇</span>
-              </button>
             </div>
           </main>
 
-          <div class="home-top-spacer"></div>
-        </div>
-
-        <!-- Scrollable section right underneath the PLAY button -->
-        <section id="home-more-section" class="home-more-section" aria-label="More Game Options">
-          <div class="home-panel">
-            <div class="panel-heading">
-              <h2>Pick a Planet Mission</h2>
-              <p>Start with Mars (Mission 01) to unlock the rest of the galaxy!</p>
-            </div>
-            <div id="home-mission-grid" class="home-mission-grid"></div>
-          </div>
-
-          <div class="home-panel">
-            <div class="panel-heading">
-              <h2>How to Play &amp; Fight</h2>
-            </div>
-            <div class="controls-cards-grid">
-              <div class="control-info-card">
-                <div class="ctrl-emoji">🕹️</div>
-                <div class="ctrl-title">Move Astronaut</div>
-                <div class="ctrl-desc">Use Arrow Keys, WASD, or touch D-Pad</div>
-              </div>
-              <div class="control-info-card fight-tint">
-                <div class="ctrl-emoji">⚔️</div>
-                <div class="ctrl-title">FIGHT [F]</div>
-                <div class="ctrl-desc">Fire laser blaster or click on enemies!</div>
-              </div>
-              <div class="control-info-card">
-                <div class="ctrl-emoji">🛡️</div>
-                <div class="ctrl-title">SHIELD [E]</div>
-                <div class="ctrl-desc">Block alien bumps &amp; solar flares</div>
-              </div>
-              <div class="control-info-card">
-                <div class="ctrl-emoji">⚡</div>
-                <div class="ctrl-title">BOOST [Shift]</div>
-                <div class="ctrl-desc">Turbo jetpack speed burst</div>
-              </div>
-              <div class="control-info-card">
-                <div class="ctrl-emoji">📡</div>
-                <div class="ctrl-title">SCAN [Q]</div>
-                <div class="ctrl-desc">Ping items &amp; puzzle pads on radar</div>
-              </div>
-              <div class="control-info-card">
-                <div class="ctrl-emoji">💊</div>
-                <div class="ctrl-title">HEAL [H]</div>
-                <div class="ctrl-desc">Use a Med-Kit to restore +1 heart</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="home-panel quick-actions-panel">
-            <div class="panel-heading">
-              <h2>Quick Buttons</h2>
-            </div>
-            <div class="quick-btns-row">
-              <button id="btn-more-play" class="pill-btn primary" type="button">🚀 Play Current Mission</button>
-              <button id="btn-more-map" class="pill-btn sky" type="button">🪐 Full Solar System Map</button>
-              <button id="btn-more-suit" class="pill-btn purple" type="button">👩‍🚀 Customize Suit &amp; Blaster</button>
-              <button id="btn-more-log" class="pill-btn mint" type="button">📖 Read Space Log &amp; Facts</button>
-              <button id="btn-more-trophies" class="pill-btn amber" type="button">🏆 Open Trophy Room</button>
-              <button id="btn-more-audio" class="pill-btn secondary" type="button">🔊 Music &amp; Sound</button>
-              <button id="btn-back-top" class="pill-btn secondary" type="button">⬆ Back to Top</button>
-            </div>
-          </div>
-
-          <footer class="home-footer home-footer-bottom">
-            <span id="home-save-hint" class="save-hint">Progress saves automatically on this computer!</span>
+          <footer class="home-footer home-footer-compact">
+            <span id="home-save-hint" class="save-hint">Progress saves automatically!</span>
             <button id="btn-reset-save" class="text-link-btn hidden" type="button">Reset Progress</button>
           </footer>
-        </section>
+        </div>
       </div>
     </section>
 
@@ -180,7 +110,7 @@
               <span class="seal-ring"></span>
               <span class="seal-text">★</span>
             </div>
-            <div class="paper-org">NASA SPACE EXPLORATION PROGRAM</div>
+            <div class="paper-org">GALACTIC SPACE EXPLORATION PROGRAM</div>
           </div>
 
           <div class="paper-divider"></div>
@@ -275,6 +205,7 @@
           <div id="hud-timer" class="hud-timer">00:00</div>
         </div>
         <div class="hud-buttons-row">
+          <button id="btn-game-audio" class="hud-icon-btn" type="button" title="Sound & Music">🔊</button>
           <button id="btn-game-suit" class="hud-icon-btn" type="button" title="Suit & Blaster Lab">👩‍🚀</button>
           <button id="btn-game-pause" class="hud-icon-btn" type="button" title="Pause">⏸</button>
           <button id="btn-game-restart" class="hud-icon-btn" type="button" title="Restart Mission">🔄</button>
@@ -382,6 +313,7 @@
           <h2 class="modal-title">OOPS! BONKED!</h2>
           <p id="retry-message" class="modal-sub">Your spacesuit bounced back safely! Ready to try again?</p>
           <div class="modal-btn-stack">
+            <button id="btn-retry-revive" class="pill-btn amber full hidden" type="button">🎬 Watch Ad: Revive Full ❤️</button>
             <button id="btn-retry-mission" class="pill-btn primary full" type="button">🚀 Try Again</button>
             <button id="btn-retry-map" class="pill-btn sky full" type="button">🪐 Solar System Map</button>
           </div>
@@ -583,16 +515,72 @@
         </div>
       </div>
     </div>
+    <!-- Global Controls & How to Play Modal -->
+    <div id="overlay-controls" class="modal-overlay hidden" role="dialog" aria-label="How to Play and Controls">
+      <div class="cartoon-modal wide-modal">
+        <h2 class="modal-title">🎮 HOW TO PLAY &amp; FIGHT</h2>
+        <p class="modal-sub">Explore each planet, blast obstacles, solve puzzles, and bring samples back to Earth!</p>
+        <div class="controls-cards-grid">
+          <div class="control-info-card">
+            <div class="ctrl-emoji">🕹️</div>
+            <div class="ctrl-title">Move Astronaut</div>
+            <div class="ctrl-desc">Arrow Keys, WASD, or touch D-Pad</div>
+          </div>
+          <div class="control-info-card fight-tint">
+            <div class="ctrl-emoji">⚔️</div>
+            <div class="ctrl-title">FIGHT [F]</div>
+            <div class="ctrl-desc">Fire laser blaster or tap/click enemies!</div>
+          </div>
+          <div class="control-info-card">
+            <div class="ctrl-emoji">🛡️</div>
+            <div class="ctrl-title">SHIELD [E]</div>
+            <div class="ctrl-desc">Block alien bumps &amp; solar flares</div>
+          </div>
+          <div class="control-info-card">
+            <div class="ctrl-emoji">⚡</div>
+            <div class="ctrl-title">BOOST [Shift]</div>
+            <div class="ctrl-desc">Turbo jetpack speed burst</div>
+          </div>
+          <div class="control-info-card">
+            <div class="ctrl-emoji">📡</div>
+            <div class="ctrl-title">SCAN [Q]</div>
+            <div class="ctrl-desc">Ping items &amp; puzzle pads on radar</div>
+          </div>
+          <div class="control-info-card">
+            <div class="ctrl-emoji">💊</div>
+            <div class="ctrl-title">HEAL [H]</div>
+            <div class="ctrl-desc">Use a Med-Kit to restore +1 heart</div>
+          </div>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-close-controls" class="pill-btn primary" type="button">Got It!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game Reset Confirmation Modal (replaces window.confirm for Poki) -->
+    <div id="overlay-reset-confirm" class="modal-overlay hidden" role="dialog" aria-label="Reset Progress Confirmation">
+      <div class="cartoon-modal">
+        <div class="modal-big-emoji">🔄</div>
+        <h2 class="modal-title">RESET PROGRESS?</h2>
+        <p class="modal-sub">Reset all saved planet progress and start fresh from Mission 01 (Mars)?</p>
+        <div class="modal-btn-stack">
+          <button id="btn-reset-confirm-yes" class="pill-btn amber full" type="button">Yes, Reset Progress</button>
+          <button id="btn-reset-confirm-no" class="pill-btn secondary full" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Scripts loaded in clean dependency order (works on file:// and http://) -->
-  <script src="js/storage.js?v=5"></script>
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/planets.js?v=5"></script>
-  <script src="js/sprites.js?v=5"></script>
-  <script src="js/puzzles.js?v=5"></script>
-  <script src="js/rocket.js?v=5"></script>
-  <script src="js/game.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
+  <!-- Scripts loaded in clean dependency order (works on file://, http://, and Poki) -->
+  <script src="js/poki.js?v=6"></script>
+  <script src="js/storage.js?v=6"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/planets.js?v=6"></script>
+  <script src="js/sprites.js?v=6"></script>
+  <script src="js/puzzles.js?v=6"></script>
+  <script src="js/rocket.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

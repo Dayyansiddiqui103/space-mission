@@ -11,6 +11,13 @@ window.SpaceGame = window.SpaceGame || {};
   let currentMood = 'space'; // 'space' | 'mission' | 'victory'
   let masterMusicGain = null;
   let masterSfxGain = null;
+  let adMuted = false;
+  let hiddenMuted = false;
+
+  function isSilenced() {
+    const s = SG.Storage.get().settings;
+    return Boolean(s.muted || adMuted || hiddenMuted);
+  }
 
   const MELODIES = {
     space: [
@@ -48,11 +55,22 @@ window.SpaceGame = window.SpaceGame || {};
   function applyVolumes() {
     if (!masterMusicGain || !masterSfxGain) return;
     const s = SG.Storage.get().settings;
-    masterMusicGain.gain.value = s.muted ? 0 : s.musicVolume * 0.25;
-    masterSfxGain.gain.value = s.muted ? 0 : s.sfxVolume * 0.45;
+    const silent = isSilenced();
+    masterMusicGain.gain.value = silent ? 0 : s.musicVolume * 0.25;
+    masterSfxGain.gain.value = silent ? 0 : s.sfxVolume * 0.45;
+  }
+
+  function syncContextState() {
+    if (!ctx) return;
+    if (adMuted || hiddenMuted) {
+      if (ctx.state === 'running') ctx.suspend().catch(() => {});
+    } else if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
   }
 
   function playTone(freq, duration, type, volume, targetGain, slideTo) {
+    if (adMuted || hiddenMuted) return;
     const c = ensureContext();
     if (!c || !targetGain) return;
     const now = c.currentTime;
@@ -77,7 +95,7 @@ window.SpaceGame = window.SpaceGame || {};
     musicTimer = setInterval(() => {
       if (!ctx || ctx.state !== 'running') return;
       const s = SG.Storage.get().settings;
-      if (s.muted || s.musicVolume <= 0.01) return;
+      if (isSilenced() || s.musicVolume <= 0.01) return;
       const seq = MELODIES[currentMood] || MELODIES.space;
       const freq = seq[noteStep % seq.length];
       playTone(freq, 0.38, currentMood === 'mission' ? 'triangle' : 'sine', 0.26, masterMusicGain);
@@ -99,10 +117,33 @@ window.SpaceGame = window.SpaceGame || {};
     startMusicLoop();
   }
 
+  // Poki requirement: auto-mute when tab loses visibility or window blurs
+  document.addEventListener('visibilitychange', () => {
+    hiddenMuted = document.hidden;
+    applyVolumes();
+    syncContextState();
+  });
+  window.addEventListener('blur', () => {
+    hiddenMuted = true;
+    applyVolumes();
+    syncContextState();
+  });
+  window.addEventListener('focus', () => {
+    hiddenMuted = document.hidden;
+    applyVolumes();
+    syncContextState();
+  });
+
   SG.Audio = {
     unlock() {
       ensureContext();
       startMusicLoop();
+    },
+
+    setExternalMute(muted) {
+      adMuted = Boolean(muted);
+      applyVolumes();
+      syncContextState();
     },
 
     applyVolumes,

@@ -12,20 +12,26 @@ window.SpaceGame = window.SpaceGame || {};
   const feedbackEl = () => document.getElementById('puzzle-feedback');
 
   let activeCallback = null;
+  let cancelCallback = null;
 
-  function closePuzzle() {
+  function closePuzzle(notifyCancel) {
+    const cb = notifyCancel ? cancelCallback : null;
     overlay().classList.add('hidden');
     contentEl().innerHTML = '';
     feedbackEl().textContent = '';
     activeCallback = null;
+    cancelCallback = null;
+    if (cb) cb();
   }
 
   function finishPuzzle(msg) {
     SG.Audio.playPuzzleWin();
     feedbackEl().textContent = msg || '🎉 Awesome! Puzzle Solved!';
     const cb = activeCallback;
+    activeCallback = null;
+    cancelCallback = null;
     setTimeout(() => {
-      closePuzzle();
+      closePuzzle(false);
       if (cb) cb();
     }, 680);
   }
@@ -36,7 +42,7 @@ window.SpaceGame = window.SpaceGame || {};
       btn.dataset.bound = '1';
       btn.addEventListener('click', () => {
         SG.Audio.playClick();
-        closePuzzle();
+        closePuzzle(true);
       });
     }
   }
@@ -402,17 +408,21 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   SG.Puzzles = {
-    openForPlanet(planetId, onComplete) {
+    openForPlanet(planetId, onComplete, onCancel) {
       bindClose();
       feedbackEl().textContent = '';
+      cancelCallback = onCancel || null;
       if (planetId === 'saturn') return openSaturnPuzzle(onComplete);
       if (planetId === 'uranus') return openUranusPuzzle(onComplete);
       if (planetId === 'neptune') return openNeptunePuzzle(onComplete);
       if (planetId === 'mercury') return openMercuryPuzzle(onComplete);
       if (planetId === 'venus') return openVenusPuzzle(onComplete);
       if (planetId === 'earth') return openEarthFinalePuzzle(onComplete);
+      cancelCallback = null;
       if (onComplete) onComplete();
     },
-    close: closePuzzle,
+    close() {
+      closePuzzle(false);
+    },
   };
 })(window.SpaceGame);

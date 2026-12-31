@@ -7,6 +7,7 @@ window.SpaceGame = window.SpaceGame || {};
   let rafId = null;
   let running = false;
   let paused = false;
+  let modalPaused = false;
   let state = null;
   let onReturnEarthCb = null;
   let onExitMapCb = null;
@@ -14,6 +15,18 @@ window.SpaceGame = window.SpaceGame || {};
 
   const keys = {};
   const touchDir = { up: false, down: false, left: false, right: false };
+
+  function clearInputs() {
+    Object.keys(keys).forEach((k) => { keys[k] = false; });
+    touchDir.up = false;
+    touchDir.down = false;
+    touchDir.left = false;
+    touchDir.right = false;
+  }
+
+  function isEffectivelyPaused() {
+    return paused || modalPaused || (SG.Poki && SG.Poki.isAdPlaying());
+  }
 
   const canvas = () => document.getElementById('game-canvas');
   const miniCanvas = () => document.getElementById('minimap-canvas');
@@ -391,7 +404,7 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   function fireLaser(targetX, targetY) {
-    if (!state || paused || !running || state.fireCooldown > 0) return;
+    if (!state || isEffectivelyPaused() || !running || state.fireCooldown > 0) return;
     state.fireCooldown = 0.28;
     state.firingAnim = 0.2;
     state.shake = Math.max(state.shake, 3.5);
@@ -432,7 +445,7 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   function activateShield() {
-    if (!state || paused || !running || state.shieldCooldown > 0) return;
+    if (!state || isEffectivelyPaused() || !running || state.shieldCooldown > 0) return;
     state.shieldTimer = 3.5;
     state.shieldCooldown = 9.0;
     SG.Audio.playShield();
@@ -441,7 +454,7 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   function activateBoost() {
-    if (!state || paused || !running || state.boostCooldown > 0) return;
+    if (!state || isEffectivelyPaused() || !running || state.boostCooldown > 0) return;
     state.boostTimer = 2.6;
     state.boostCooldown = 7.0;
     SG.Audio.playBoost();
@@ -450,7 +463,7 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   function activateScan() {
-    if (!state || paused || !running || state.scanCooldown > 0) return;
+    if (!state || isEffectivelyPaused() || !running || state.scanCooldown > 0) return;
     state.scanCooldown = 6.0;
     state.scanHighlightTimer = 4.2;
     state.scanWave = { x: state.player.x, y: state.player.y, r: 20, maxR: 720, life: 0.9 };
@@ -462,7 +475,7 @@ window.SpaceGame = window.SpaceGame || {};
   }
 
   function activateHeal() {
-    if (!state || paused || !running) return;
+    if (!state || isEffectivelyPaused() || !running) return;
     if (state.medkits <= 0) {
       SG.Audio.playBump();
       showToast('No Med-Kits left! Defeat obstacles to find more! 💊', 1800);
@@ -540,15 +553,26 @@ window.SpaceGame = window.SpaceGame || {};
       return;
     }
     if (state.puzzleRequired && !state.puzzleSolved) {
-      paused = true;
-      SG.Puzzles.openForPlanet(state.planet.id, () => {
-        paused = false;
-        state.puzzleSolved = true;
-        state.sampleUnlocked = true;
-        addBurst(state.samplePos.x, state.samplePos.y, '#ffd43b', 28);
-        showToast('Puzzle Solved! Now collect it! ✨', 2200);
-        updateHUD();
-      });
+      modalPaused = true;
+      clearInputs();
+      if (SG.Poki) SG.Poki.gameplayStop();
+      SG.Puzzles.openForPlanet(
+        state.planet.id,
+        () => {
+          modalPaused = false;
+          state.puzzleSolved = true;
+          state.sampleUnlocked = true;
+          addBurst(state.samplePos.x, state.samplePos.y, '#ffd43b', 28);
+          showToast('Puzzle Solved! Now collect it! ✨', 2200);
+          updateHUD();
+          if (running && !paused && SG.Poki) SG.Poki.gameplayStart();
+        },
+        () => {
+          // Player clicked Close without solving: unpause cleanly (fixes soft-lock!)
+          modalPaused = false;
+          if (running && !paused && SG.Poki) SG.Poki.gameplayStart();
+        }
+      );
       return;
     }
 
@@ -596,14 +620,37 @@ window.SpaceGame = window.SpaceGame || {};
 
     if (state.hearts <= 0) {
       running = false;
+      clearInputs();
+      if (SG.Poki) SG.Poki.gameplayStop();
       document.getElementById('retry-message').textContent =
         reason || 'Your spacesuit bounced safely back! Ready to try again?';
+      const reviveBtn = document.getElementById('btn-retry-revive');
+      if (reviveBtn) {
+        reviveBtn.classList.toggle('hidden', !(SG.Poki && SG.Poki.canShowRewarded()));
+      }
       document.getElementById('overlay-retry').classList.remove('hidden');
     }
   }
 
+  function revivePlayer() {
+    if (!state) return;
+    document.getElementById('overlay-retry').classList.add('hidden');
+    state.hearts = state.maxHearts;
+    state.player.invuln = 3.0;
+    paused = false;
+    modalPaused = false;
+    running = true;
+    addBurst(state.player.x, state.player.y, '#69db7c', 26);
+    addFloatingText(state.player.x, state.player.y - 42, '❤️ REVIVED!', '#8ce99a');
+    updateHUD();
+    lastFrame = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+    if (SG.Poki) SG.Poki.gameplayStart();
+  }
+
   function update(dt) {
-    if (!state || paused) return;
+    if (!state || isEffectivelyPaused()) return;
     state.time += dt;
     state.elapsedSeconds += dt;
 
@@ -1351,7 +1398,7 @@ window.SpaceGame = window.SpaceGame || {};
         if (running) e.preventDefault();
       }
       keys[e.code] = true;
-      if (e.code === 'Space' && running && !paused) {
+      if (e.code === 'Space' && running && !isEffectivelyPaused()) {
         if (!document.getElementById('btn-collect-action').classList.contains('hidden')) {
           triggerSampleAction();
         } else if (!document.getElementById('btn-return-earth').classList.contains('hidden')) {
@@ -1360,20 +1407,32 @@ window.SpaceGame = window.SpaceGame || {};
           fireLaser();
         }
       }
-      if ((e.code === 'KeyF' || e.code === 'KeyJ') && running && !paused) {
+      if ((e.code === 'KeyF' || e.code === 'KeyJ') && running && !isEffectivelyPaused()) {
         fireLaser();
       }
-      if (e.code === 'KeyE' && running && !paused) activateShield();
-      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && running && !paused) activateBoost();
-      if (e.code === 'KeyQ' && running && !paused) activateScan();
-      if (e.code === 'KeyH' && running && !paused) activateHeal();
-      if (e.code === 'Escape' && running) {
+      if (e.code === 'KeyE' && running && !isEffectivelyPaused()) activateShield();
+      if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && running && !isEffectivelyPaused()) activateBoost();
+      if (e.code === 'KeyQ' && running && !isEffectivelyPaused()) activateScan();
+      if (e.code === 'KeyH' && running && !isEffectivelyPaused()) activateHeal();
+      if (e.code === 'Escape' && running && !modalPaused) {
         togglePause();
       }
     });
 
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
+    });
+
+    // Clear stuck inputs & auto-pause when tab/window loses focus (Poki QA requirement)
+    const handleFocusLoss = () => {
+      clearInputs();
+      if (running && !paused && !modalPaused && !(SG.Poki && SG.Poki.isAdPlaying())) {
+        togglePause(true);
+      }
+    };
+    window.addEventListener('blur', handleFocusLoss);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) handleFocusLoss();
     });
 
     window.addEventListener('resize', resizeCanvas);
@@ -1391,7 +1450,7 @@ window.SpaceGame = window.SpaceGame || {};
 
     // Click directly on canvas to fire blaster toward cursor!
     canvas().addEventListener('pointerdown', (e) => {
-      if (!running || paused || !state) return;
+      if (!running || isEffectivelyPaused() || !state) return;
       const rect = canvas().getBoundingClientRect();
       const vw = canvas().width;
       const vh = canvas().height;
@@ -1436,18 +1495,46 @@ window.SpaceGame = window.SpaceGame || {};
       SG.Audio.playClick();
       togglePause(false);
     });
+    const restartWithAd = () => {
+      if (!state) return;
+      const targetPlanet = state.planet;
+      document.getElementById('overlay-pause').classList.add('hidden');
+      document.getElementById('overlay-retry').classList.add('hidden');
+      stop();
+      const doRestart = () => start(targetPlanet, {
+        onReturnEarth: onReturnEarthCb,
+        onExitMap: onExitMapCb,
+        onExitHome: onExitHomeCb,
+      });
+      if (SG.Poki) {
+        SG.Poki.commercialBreak().then(doRestart);
+      } else {
+        doRestart();
+      }
+    };
+
     document.getElementById('btn-game-restart').addEventListener('click', () => {
       SG.Audio.playClick();
-      if (state) start(state.planet, { onReturnEarth: onReturnEarthCb, onExitMap: onExitMapCb, onExitHome: onExitHomeCb });
+      restartWithAd();
     });
     document.getElementById('btn-pause-restart').addEventListener('click', () => {
       SG.Audio.playClick();
-      if (state) start(state.planet, { onReturnEarth: onReturnEarthCb, onExitMap: onExitMapCb, onExitHome: onExitHomeCb });
+      restartWithAd();
     });
     document.getElementById('btn-retry-mission').addEventListener('click', () => {
       SG.Audio.playClick();
-      document.getElementById('overlay-retry').classList.add('hidden');
-      if (state) start(state.planet, { onReturnEarth: onReturnEarthCb, onExitMap: onExitMapCb, onExitHome: onExitHomeCb });
+      restartWithAd();
+    });
+    document.getElementById('btn-retry-revive')?.addEventListener('click', () => {
+      SG.Audio.playClick();
+      if (!SG.Poki) return;
+      SG.Poki.rewardedBreak().then((rewarded) => {
+        if (rewarded) {
+          revivePlayer();
+        } else {
+          showToast('Watch the full ad to revive! 💫', 1800);
+        }
+      });
     });
     const goMap = () => {
       SG.Audio.playClick();
@@ -1469,6 +1556,24 @@ window.SpaceGame = window.SpaceGame || {};
   function togglePause(forceState) {
     paused = typeof forceState === 'boolean' ? forceState : !paused;
     document.getElementById('overlay-pause').classList.toggle('hidden', !paused);
+    if (paused) {
+      clearInputs();
+      if (SG.Poki) SG.Poki.gameplayStop();
+    } else if (running && !modalPaused) {
+      lastFrame = performance.now();
+      if (SG.Poki) SG.Poki.gameplayStart();
+    }
+  }
+
+  function setModalPaused(flag) {
+    modalPaused = Boolean(flag);
+    if (modalPaused) {
+      clearInputs();
+      if (running && SG.Poki) SG.Poki.gameplayStop();
+    } else if (running && !paused) {
+      lastFrame = performance.now();
+      if (SG.Poki) SG.Poki.gameplayStart();
+    }
   }
 
   function start(planet, callbacks) {
@@ -1479,7 +1584,9 @@ window.SpaceGame = window.SpaceGame || {};
 
     state = buildLevel(planet);
     paused = false;
+    modalPaused = false;
     running = true;
+    clearInputs();
     resizeCanvas();
 
     document.getElementById('overlay-pause').classList.add('hidden');
@@ -1493,11 +1600,15 @@ window.SpaceGame = window.SpaceGame || {};
     lastFrame = performance.now();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
+    if (SG.Poki) SG.Poki.gameplayStart();
   }
 
   function stop() {
     running = false;
     paused = false;
+    modalPaused = false;
+    clearInputs();
+    if (SG.Poki) SG.Poki.gameplayStop();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -1508,5 +1619,5 @@ window.SpaceGame = window.SpaceGame || {};
     showWarning('');
   }
 
-  SG.Game = { start, stop };
+  SG.Game = { start, stop, setModalPaused };
 })(window.SpaceGame);

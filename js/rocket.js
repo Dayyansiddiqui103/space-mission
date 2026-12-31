@@ -67,12 +67,12 @@ window.SpaceGame = window.SpaceGame || {};
         r: 22 + (i % 3) * 14,
       }));
 
-    // Total timeline (~8.4 seconds, super lively!)
-    const T_BOARD = 2.0;
-    const T_COUNT = 4.0;
-    const T_LAUNCH = 5.4;
-    const T_CRUISE = 7.4;
-    const T_LAND = 9.0;
+    // Snappy timeline (~5.4 seconds, quick time-to-play for Poki!)
+    const T_BOARD = 1.1;
+    const T_COUNT = 2.4;
+    const T_LAUNCH = 3.3;
+    const T_CRUISE = 4.5;
+    const T_LAND = 5.5;
 
     let elapsed = 0;
     let lastTs = performance.now();
